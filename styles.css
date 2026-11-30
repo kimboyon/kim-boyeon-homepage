@@ -381,6 +381,19 @@ h3 {
   text-underline-offset: 2px;
 }
 
+.latest-lecture-extra-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 248px;
+  margin-top: 9px;
+}
+
+.latest-lecture-extra-photos img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
 @media (max-width: 1200px) and (min-width: 1001px) {
   .hero-inner {
     gap: 32px;

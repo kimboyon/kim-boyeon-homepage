@@ -246,12 +246,17 @@ test("AI digital tutor and Gunsan lecture photos appear in the compact latest li
     "lecture-gunsan-week9.jpg",
     "lecture-gunsan-week10.jpg",
     "lecture-gunsan-week11.jpg",
+    "lecture-gunsan-week12.jpg",
+    "lecture-gunsan-week12-detail-1.jpg",
+    "lecture-gunsan-week12-detail-7.jpg",
+    "lecture-gunsan-week12-detail-8.jpg",
+    "lecture-gunsan-week12-detail-9.jpg",
   ];
   for (const asset of assets) {
     assert.equal(existsSync(join(root, "assets", asset)), true, `lecture photo should exist: ${asset}`);
     assert.match(gallery, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `lecture photo should open in full: ${asset}`);
   }
-  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 25);
+  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 26);
   assert.doesNotMatch(gallery, /class="lecture-gallery-block"/);
   const institutionArea = html.match(/<section class="section institution-section"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
   assert.doesNotMatch(institutionArea, /class="lecture-gallery-block"/, "lecture series should not remain below institutions");
@@ -275,7 +280,11 @@ test("latest lectures are chronological and every card links to the YouTube chan
     assert.doesNotMatch(lowerGallery, new RegExp(`assets/${asset.replace(".", "\\.")}`), `${asset} should not be duplicated below`);
   }
   const cards = latest.match(/<article class="latest-lecture-item">[\s\S]*?<\/article>/g) ?? [];
-  assert.equal(cards.length, 25);
+  assert.equal(cards.length, 26);
+  assert.match(cards[0], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
+  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
+  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
+  assert.equal((cards[0].match(/class="latest-lecture-extra-photos"/g) ?? []).length, 1);
   for (const card of cards) {
     assert.match(card, /href="https:\/\/www\.youtube\.com\/@eum_aiartnmedia"/);
   }
@@ -288,6 +297,7 @@ test("latest lectures are chronological and every card links to the YouTube chan
   assert.equal(existsSync(join(root, "assets", "lecture-jeonbuk-southwest-chamber-1125.jpg")), true);
   assert.match(css, /\.latest-lecture-item img[\s\S]*aspect-ratio:\s*4 \/ 5/);
   assert.match(css, /\.latest-lecture-list[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.latest-lecture-extra-photos[\s\S]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
 });
 
 test("homepage includes updated lecture details, icons, form CTA, and institution logo assets", () => {
