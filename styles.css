@@ -302,41 +302,36 @@ h3 {
 }
 
 .latest-lectures {
-  padding: 30px clamp(20px, 5vw, 72px);
+  padding: 24px clamp(20px, 5vw, 72px);
   background: #f7f7ff;
   border-bottom: 1px solid #d8d9f5;
 }
 
 .latest-lectures-inner {
-  display: grid;
-  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
-  gap: 28px;
   max-width: 1280px;
   margin: 0 auto;
 }
 
 .latest-lectures-heading h2 {
-  margin: 4px 0 0;
-  font-size: 1.5rem;
+  margin: 2px 0 14px;
+  font-size: 1.35rem;
   line-height: 1.3;
 }
 
 .latest-lecture-list {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .latest-lecture-item {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
   border: 1px solid #d8d9f5;
   background: white;
-}
-
-.latest-lecture-item a {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 22px;
-  align-items: center;
-  padding: 14px;
 }
 
 .latest-lecture-item a:focus-visible {
@@ -347,12 +342,13 @@ h3 {
 .latest-lecture-item img {
   width: 100%;
   aspect-ratio: 4 / 5;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: top;
 }
 
 .latest-lecture-copy h3 {
-  margin: 8px 0 4px;
-  font-size: 1.35rem;
+  margin: 5px 0 3px;
+  font-size: 1.02rem;
   line-height: 1.35;
 }
 
@@ -363,26 +359,30 @@ h3 {
 .latest-lecture-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 8px;
   color: #51526d;
-  font-size: 0.88rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
-.latest-lecture-role,
-.latest-lecture-link {
-  display: block;
+.latest-lecture-copy > p:not(.latest-lecture-meta) {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.latest-lecture-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin-top: 8px;
-  font-size: 0.9rem;
-}
-
-.latest-lecture-role {
-  color: var(--muted);
-}
-
-.latest-lecture-link {
   color: #4843c2;
+  font-size: 0.8rem;
   font-weight: 700;
+}
+
+.latest-lecture-links a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .intro-band {
@@ -1314,6 +1314,10 @@ figcaption {
 }
 
 @media (max-width: 1000px) {
+  .latest-lecture-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hero-inner,
   .split,
   .contact-section {
@@ -1372,18 +1376,8 @@ figcaption {
 }
 
 @media (max-width: 720px) {
-  .latest-lectures-inner,
-  .latest-lecture-item a {
+  .latest-lecture-list {
     grid-template-columns: 1fr;
-  }
-
-  .latest-lectures-inner {
-    gap: 16px;
-  }
-
-  .latest-lecture-item img {
-    max-width: 220px;
-    margin: 0 auto;
   }
 
   .site-header {
