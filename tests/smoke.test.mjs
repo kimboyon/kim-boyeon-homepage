@@ -250,8 +250,8 @@ test("AI digital tutor and Gunsan lecture series show every supplied photo", () 
     assert.equal(existsSync(join(root, "assets", asset)), true, `lecture photo should exist: ${asset}`);
     assert.match(gallery, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `lecture photo should open in full: ${asset}`);
   }
-  assert.equal((gallery.match(/class="lecture-gallery"/g) ?? []).length, 3);
-  assert.equal((gallery.match(/<a href="assets\/lecture-/g) ?? []).length, 24);
+  assert.equal((gallery.match(/class="lecture-gallery"/g) ?? []).length, 2);
+  assert.equal((gallery.match(/<a href="assets\/lecture-/g) ?? []).length, 17);
 });
 
 test("compact latest lecture cards appear between hero and metrics with both recap links", () => {
@@ -262,10 +262,16 @@ test("compact latest lecture cards appear between hero and metrics with both rec
   const metricsStart = html.indexOf('<section class="intro-band"');
   assert.ok(heroEnd < latestStart && latestStart < metricsStart, "latest lectures should sit between hero and metrics");
   const latest = html.slice(latestStart, metricsStart);
+  const lowerGallery = html.match(/<div class="lecture-gallery-block"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
   assert.match(latest, /<h3>AI로 우리 가게 알리기<\/h3>/);
   assert.match(latest, /href="https:\/\/blog\.naver\.com\/ein30\/224495596528"/);
   assert.match(latest, /href="https:\/\/eumssam65342\.tistory\.com\/707"/);
   assert.match(html, /<time datetime="2026-11-25">2026\.11\.25<\/time>/);
+  for (const asset of ["lecture-kangwon-sports.jpg", "lecture-nurses-session1.jpg", "lecture-nurses-session2.jpg", "lecture-yangji-session1.jpg", "lecture-yangji-session2.jpg", "lecture-yangji-session3.jpg", "lecture-yangji-session4.jpg"]) {
+    assert.match(latest, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `${asset} should move to latest lectures`);
+    assert.doesNotMatch(lowerGallery, new RegExp(`assets/${asset.replace(".", "\\.")}`), `${asset} should not be duplicated below`);
+  }
+  assert.equal((latest.match(/class="latest-lecture-item"/g) ?? []).length, 8);
   assert.equal(existsSync(join(root, "assets", "lecture-jeonbuk-southwest-chamber-1125.jpg")), true);
   assert.match(css, /\.latest-lecture-item img[\s\S]*aspect-ratio:\s*4 \/ 5/);
   assert.match(css, /\.latest-lecture-list[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
@@ -376,11 +382,12 @@ test("homepage hero focuses on the primary lecture offer", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const css = readFileSync(join(root, "styles.css"), "utf8");
 
-  assert.match(html, /<h1>AI로 그리고, 연출하고, 출판하는 창작 수업<\/h1>/, "hero should lead with the creative lecture offer");
-  assert.match(html, /AI아트·AI영화·AI출판을 실습으로 배우다/, "hero should state the three creative fields");
-  assert.match(html, /처음 시작하는 성인·중장년도 자신의 이야기에서 출발해 이미지와 영상, 책으로 표현하는 과정을 차근차근 배웁니다\./, "hero intro should match the requested copy");
+  assert.match(html, /<h1>생성형AI를 활용해 일상과 업무의 실질적 변화와 성장을 돕습니다\.<\/h1>/, "hero should lead with the new offer");
+  assert.match(html, /AI가 처음인 성인·중장년도 자신의 이야기로 이미지와 영상, 책이라는 손에 쥐는 결과물을 얻도록 돕습니다\./, "hero intro should match the requested copy");
+  assert.doesNotMatch(html, /class="hero-outcome"/, "old hero subheading should be removed");
   assert.match(html, /<a class="button primary hero-primary-cta" href="https:\/\/forms\.gle\/mHuHnCKQ2qnffuE79"[^>]*>기관 강의 문의하기<\/a>/, "hero primary CTA should link to form");
   assert.match(css, /\.hero-primary-cta/, "hero primary CTA should have distinct emphasis styles");
+  assert.match(css, /font-size:\s*3\.65rem/, "new hero title should use a restrained display size");
   assert.match(css, /\.hero\s*\{[\s\S]*?min-height:\s*calc\(100svh - 252px\)/, "hero should leave room for the latest lecture section");
   assert.match(css, /@media \(max-width: 1000px\)[\s\S]*?\.profile-panel\s*\{\s*display:\s*none;/, "narrow hero should keep the latest lecture in view");
 });
