@@ -381,6 +381,8 @@ test("homepage hero focuses on the primary lecture offer", () => {
   assert.match(html, /처음 시작하는 성인·중장년도 자신의 이야기에서 출발해 이미지와 영상, 책으로 표현하는 과정을 차근차근 배웁니다\./, "hero intro should match the requested copy");
   assert.match(html, /<a class="button primary hero-primary-cta" href="https:\/\/forms\.gle\/mHuHnCKQ2qnffuE79"[^>]*>기관 강의 문의하기<\/a>/, "hero primary CTA should link to form");
   assert.match(css, /\.hero-primary-cta/, "hero primary CTA should have distinct emphasis styles");
+  assert.match(css, /\.hero\s*\{[\s\S]*?min-height:\s*calc\(100svh - 252px\)/, "hero should leave room for the latest lecture section");
+  assert.match(css, /@media \(max-width: 1000px\)[\s\S]*?\.profile-panel\s*\{\s*display:\s*none;/, "narrow hero should keep the latest lecture in view");
 });
 
 test("homepage expands AI art gallery and award history", () => {
