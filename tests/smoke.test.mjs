@@ -254,6 +254,20 @@ test("AI digital tutor and Gunsan lecture series show every supplied photo", () 
   assert.equal((gallery.match(/<a href="assets\/lecture-/g) ?? []).length, 24);
 });
 
+test("latest lecture appears between hero and metrics and links to its blog recap", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  const heroEnd = html.indexOf('</section>', html.indexOf('<section class="hero">'));
+  const latestStart = html.indexOf('<section class="latest-lectures"');
+  const metricsStart = html.indexOf('<section class="intro-band"');
+  assert.ok(heroEnd < latestStart && latestStart < metricsStart, "latest lectures should sit between hero and metrics");
+  assert.match(html, /href="https:\/\/blog\.naver\.com\/ein30\/224495596528"[^>]*>[\s\S]*?AI로 우리 가게 알리기[\s\S]*?블로그에서 자세히 보기/);
+  assert.match(html, /<time datetime="2026-11-25">2026\.11\.25<\/time>/);
+  assert.match(html, /김보연 생성형 AI 협력강사/);
+  assert.equal(existsSync(join(root, "assets", "lecture-jeonbuk-southwest-chamber-1125.jpg")), true);
+  assert.match(css, /\.latest-lecture-item img[\s\S]*aspect-ratio:\s*4 \/ 5/);
+});
+
 test("homepage includes updated lecture details, icons, form CTA, and institution logo assets", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const css = readFileSync(join(root, "styles.css"), "utf8");
