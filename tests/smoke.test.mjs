@@ -251,12 +251,17 @@ test("AI digital tutor and Gunsan lecture photos appear in the compact latest li
     "lecture-gunsan-week12-detail-7.jpg",
     "lecture-gunsan-week12-detail-8.jpg",
     "lecture-gunsan-week12-detail-9.jpg",
+    "lecture-nurses-session3.jpg",
+    "lecture-nurses-session3-detail-7.jpg",
+    "lecture-nurses-session3-detail-29.jpg",
+    "lecture-nurses-session3-detail-35.jpg",
+    "lecture-nurses-session3-detail-36.jpg",
   ];
   for (const asset of assets) {
     assert.equal(existsSync(join(root, "assets", asset)), true, `lecture photo should exist: ${asset}`);
     assert.match(gallery, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `lecture photo should open in full: ${asset}`);
   }
-  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 26);
+  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 27);
   assert.doesNotMatch(gallery, /class="lecture-gallery-block"/);
   const institutionArea = html.match(/<section class="section institution-section"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
   assert.doesNotMatch(institutionArea, /class="lecture-gallery-block"/, "lecture series should not remain below institutions");
@@ -280,11 +285,14 @@ test("latest lectures are chronological and every card links to the YouTube chan
     assert.doesNotMatch(lowerGallery, new RegExp(`assets/${asset.replace(".", "\\.")}`), `${asset} should not be duplicated below`);
   }
   const cards = latest.match(/<article class="latest-lecture-item">[\s\S]*?<\/article>/g) ?? [];
-  assert.equal(cards.length, 26);
-  assert.match(cards[0], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
-  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
-  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
+  assert.equal(cards.length, 27);
+  assert.match(cards[0], /<time datetime="2026-11-27">2026\.11\.27<\/time>/);
+  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224499223228"/);
+  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/716"/);
   assert.equal((cards[0].match(/class="latest-lecture-extra-photos"/g) ?? []).length, 1);
+  assert.match(cards[1], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
+  assert.match(cards[1], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
+  assert.match(cards[1], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
   for (const card of cards) {
     assert.match(card, /href="https:\/\/www\.youtube\.com\/@eum_aiartnmedia"/);
   }
