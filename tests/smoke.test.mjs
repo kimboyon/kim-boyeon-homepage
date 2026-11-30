@@ -222,7 +222,7 @@ test("every book has a sales destination and recent lecture images open in full"
 
 test("AI digital tutor and Gunsan lecture series show every supplied photo", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
-  const gallery = html.match(/<div class="lecture-gallery-block"[\s\S]*?<div class="review-gallery-block"/)?.[0];
+  const gallery = html.match(/<section class="latest-lectures"[\s\S]*?<section class="intro-band"/)?.[0];
   assert.ok(gallery, "lecture gallery should exist");
   assert.match(gallery, /AI디지털튜터 양성과정/);
   assert.match(gallery, /군산대학교 평생교육원 · 그림책·컬러링북 출판/);
@@ -252,6 +252,8 @@ test("AI digital tutor and Gunsan lecture series show every supplied photo", () 
   }
   assert.equal((gallery.match(/class="lecture-gallery"/g) ?? []).length, 2);
   assert.equal((gallery.match(/<a href="assets\/lecture-/g) ?? []).length, 17);
+  const institutionArea = html.match(/<section class="section institution-section"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
+  assert.doesNotMatch(institutionArea, /class="lecture-gallery-block"/, "lecture series should not remain below institutions");
 });
 
 test("compact latest lecture cards appear between hero and metrics with both recap links", () => {
@@ -382,7 +384,8 @@ test("homepage hero focuses on the primary lecture offer", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const css = readFileSync(join(root, "styles.css"), "utf8");
 
-  assert.match(html, /<h1>생성형AI를 활용해 일상과 업무의 실질적 변화와 성장을 돕습니다\.<\/h1>/, "hero should lead with the new offer");
+  assert.match(html, /<h1>생성형AI를 활용해 <span class="hero-highlight">일상과 업무의 실질적 변화와 성장<\/span>을 돕습니다\.<\/h1>/, "hero should highlight the requested phrase");
+  assert.match(css, /\.hero-highlight\s*\{\s*color:\s*#f7c548;/, "highlighted headline should use the existing yellow accent");
   assert.match(html, /AI가 처음인 성인·중장년도 자신의 이야기로 이미지와 영상, 책이라는 손에 쥐는 결과물을 얻도록 돕습니다\./, "hero intro should match the requested copy");
   assert.doesNotMatch(html, /class="hero-outcome"/, "old hero subheading should be removed");
   assert.match(html, /<a class="button primary hero-primary-cta" href="https:\/\/forms\.gle\/mHuHnCKQ2qnffuE79"[^>]*>기관 강의 문의하기<\/a>/, "hero primary CTA should link to form");
