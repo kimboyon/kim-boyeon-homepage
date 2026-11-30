@@ -220,12 +220,13 @@ test("every book has a sales destination and recent lecture images open in full"
   }
 });
 
-test("AI digital tutor and Gunsan lecture series show every supplied photo", () => {
+test("AI digital tutor and Gunsan lecture photos appear in the compact latest list", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const gallery = html.match(/<section class="latest-lectures"[\s\S]*?<section class="intro-band"/)?.[0];
   assert.ok(gallery, "lecture gallery should exist");
   assert.match(gallery, /AI디지털튜터 양성과정/);
-  assert.match(gallery, /군산대학교 평생교육원 · 그림책·컬러링북 출판/);
+  assert.match(gallery, /군산대학교 평생교육원/);
+  assert.match(gallery, /그림책·컬러링북 출판/);
 
   const assets = [
     "lecture-tutor-gwangju-0805.jpg",
@@ -250,13 +251,13 @@ test("AI digital tutor and Gunsan lecture series show every supplied photo", () 
     assert.equal(existsSync(join(root, "assets", asset)), true, `lecture photo should exist: ${asset}`);
     assert.match(gallery, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `lecture photo should open in full: ${asset}`);
   }
-  assert.equal((gallery.match(/class="lecture-gallery"/g) ?? []).length, 2);
-  assert.equal((gallery.match(/<a href="assets\/lecture-/g) ?? []).length, 17);
+  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 25);
+  assert.doesNotMatch(gallery, /class="lecture-gallery-block"/);
   const institutionArea = html.match(/<section class="section institution-section"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
   assert.doesNotMatch(institutionArea, /class="lecture-gallery-block"/, "lecture series should not remain below institutions");
 });
 
-test("compact latest lecture cards appear between hero and metrics with both recap links", () => {
+test("latest lectures are chronological and every card links to the YouTube channel", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const css = readFileSync(join(root, "styles.css"), "utf8");
   const heroEnd = html.indexOf('</section>', html.indexOf('<section class="hero">'));
@@ -273,7 +274,17 @@ test("compact latest lecture cards appear between hero and metrics with both rec
     assert.match(latest, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `${asset} should move to latest lectures`);
     assert.doesNotMatch(lowerGallery, new RegExp(`assets/${asset.replace(".", "\\.")}`), `${asset} should not be duplicated below`);
   }
-  assert.equal((latest.match(/class="latest-lecture-item"/g) ?? []).length, 8);
+  const cards = latest.match(/<article class="latest-lecture-item">[\s\S]*?<\/article>/g) ?? [];
+  assert.equal(cards.length, 25);
+  for (const card of cards) {
+    assert.match(card, /href="https:\/\/www\.youtube\.com\/@eum_aiartnmedia"/);
+  }
+  const dates = [...latest.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((match) => match[1]);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.match(latest, /href="https:\/\/eumssam65342\.tistory\.com\/701"/);
+  assert.match(latest, /href="https:\/\/eumssam65342\.tistory\.com\/418"/);
+  assert.match(latest, /href="https:\/\/blog\.naver\.com\/ein30\/224489872731"/);
+  assert.match(latest, /href="https:\/\/blog\.naver\.com\/ein30\/224482385632"/);
   assert.equal(existsSync(join(root, "assets", "lecture-jeonbuk-southwest-chamber-1125.jpg")), true);
   assert.match(css, /\.latest-lecture-item img[\s\S]*aspect-ratio:\s*4 \/ 5/);
   assert.match(css, /\.latest-lecture-list[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
