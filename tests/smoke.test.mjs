@@ -485,6 +485,11 @@ test("homepage includes GEO metadata, crawl files, and external evidence links",
   const robots = readFileSync(join(root, "robots.txt"), "utf8");
   const llms = readFileSync(join(root, "llms.txt"), "utf8");
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  const searchDescription = "생성형AI를 활용해 일상과 업무의 실질적 변화와 성장을 돕는 강사";
+
+  for (const name of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.match(html, new RegExp(`${name}\\s+content="${searchDescription}"`));
+  }
 
   for (const text of [
     '"@type": "FAQPage"',
@@ -524,6 +529,7 @@ test("homepage includes GEO metadata, crawl files, and external evidence links",
   const structuredData = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(structuredData, "structured data should exist");
   assert.equal(JSON.parse(structuredData)["@graph"][0].url, "https://kimboyeon-eum.com/");
+  assert.equal(JSON.parse(structuredData)["@graph"].find((entry) => entry["@type"] === "WebPage").description, searchDescription);
   assert.match(css, /\.press-grid/, "external evidence cards should have styles");
   assert.match(css, /\.press-meta/, "press source and date should have styles");
   assert.equal((html.match(/<span>파이낸스투데이<\/span>/g) || []).length, 4, "each article should show its publisher");
