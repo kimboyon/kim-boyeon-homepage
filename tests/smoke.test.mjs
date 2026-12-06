@@ -261,12 +261,17 @@ test("AI digital tutor and Gunsan lecture photos appear in the compact latest li
     "lecture-koreatech-1117-detail-24.jpg",
     "lecture-koreatech-1117-detail-27.jpg",
     "lecture-koreatech-1117-detail-43.jpg",
+    "lecture-koreatech-1128.jpg",
+    "lecture-koreatech-1128-detail-4.jpg",
+    "lecture-koreatech-1128-detail-13.jpg",
+    "lecture-koreatech-1128-detail-22.jpg",
+    "lecture-koreatech-1128-detail-36.jpg",
   ];
   for (const asset of assets) {
     assert.equal(existsSync(join(root, "assets", asset)), true, `lecture photo should exist: ${asset}`);
     assert.match(gallery, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `lecture photo should open in full: ${asset}`);
   }
-  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 28);
+  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 29);
   assert.doesNotMatch(gallery, /class="lecture-gallery-block"/);
   const institutionArea = html.match(/<section class="section institution-section"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
   assert.doesNotMatch(institutionArea, /class="lecture-gallery-block"/, "lecture series should not remain below institutions");
@@ -290,14 +295,19 @@ test("latest lectures are chronological and every card links to the YouTube chan
     assert.doesNotMatch(lowerGallery, new RegExp(`assets/${asset.replace(".", "\\.")}`), `${asset} should not be duplicated below`);
   }
   const cards = latest.match(/<article class="latest-lecture-item">[\s\S]*?<\/article>/g) ?? [];
-  assert.equal(cards.length, 28);
-  assert.match(cards[0], /<time datetime="2026-11-27">2026\.11\.27<\/time>/);
-  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224499223228"/);
-  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/716"/);
+  assert.equal(cards.length, 29);
+  assert.match(cards[0], /<time datetime="2026-11-28">2026\.11\.28<\/time>/);
+  assert.match(cards[0], /따능AI로 바로 써먹는 결과물까지/);
+  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224506078766"/);
+  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/721"/);
+  assert.match(cards[0], /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/ai-ai-quick-answer-2026-11-28-ai-ai-ai\.html"/);
   assert.equal((cards[0].match(/class="latest-lecture-extra-photos"/g) ?? []).length, 1);
-  assert.match(cards[1], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
-  assert.match(cards[1], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
-  assert.match(cards[1], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
+  assert.match(cards[1], /<time datetime="2026-11-27">2026\.11\.27<\/time>/);
+  assert.match(cards[1], /href="https:\/\/blog\.naver\.com\/ein30\/224499223228"/);
+  assert.match(cards[1], /href="https:\/\/eumssam65342\.tistory\.com\/716"/);
+  assert.match(cards[2], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
+  assert.match(cards[2], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
+  assert.match(cards[2], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
   const koreatech = cards.find((card) => card.includes('<time datetime="2026-11-17">'));
   assert.ok(koreatech, "Koreatech lecture should appear on November 17");
   assert.match(koreatech, /김보연 협력강사/);
