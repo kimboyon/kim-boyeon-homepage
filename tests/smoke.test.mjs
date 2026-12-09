@@ -251,6 +251,11 @@ test("AI digital tutor and Gunsan lecture photos appear in the compact latest li
     "lecture-gunsan-week12-detail-7.jpg",
     "lecture-gunsan-week12-detail-8.jpg",
     "lecture-gunsan-week12-detail-9.jpg",
+    "lecture-gunsan-week13.jpg",
+    "lecture-gunsan-week13-detail-12.jpg",
+    "lecture-gunsan-week13-detail-13.jpg",
+    "lecture-gunsan-week13-detail-15.jpg",
+    "lecture-gunsan-week13-detail-20.jpg",
     "lecture-nurses-session3.jpg",
     "lecture-nurses-session3-detail-7.jpg",
     "lecture-nurses-session3-detail-29.jpg",
@@ -275,7 +280,7 @@ test("AI digital tutor and Gunsan lecture photos appear in the compact latest li
     assert.equal(existsSync(join(root, "assets", asset)), true, `lecture photo should exist: ${asset}`);
     assert.match(gallery, new RegExp(`href="assets/${asset.replace(".", "\\.")}"`), `lecture photo should open in full: ${asset}`);
   }
-  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 30);
+  assert.equal((gallery.match(/class="latest-lecture-item"/g) ?? []).length, 31);
   assert.doesNotMatch(gallery, /class="lecture-gallery-block"/);
   const institutionArea = html.match(/<section class="section institution-section"[\s\S]*?<div class="review-gallery-block"/)?.[0] ?? "";
   assert.doesNotMatch(institutionArea, /class="lecture-gallery-block"/, "lecture series should not remain below institutions");
@@ -299,26 +304,33 @@ test("latest lectures are chronological and every card links to the YouTube chan
     assert.doesNotMatch(lowerGallery, new RegExp(`assets/${asset.replace(".", "\\.")}`), `${asset} should not be duplicated below`);
   }
   const cards = latest.match(/<article class="latest-lecture-item">[\s\S]*?<\/article>/g) ?? [];
-  assert.equal(cards.length, 30);
-  assert.match(cards[0], /<time datetime="2026-12-02">2026\.12\.02<\/time>/);
-  assert.match(cards[0], /따능 클래스룸 앱 체험/);
-  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224508091860"/);
-  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/725"/);
-  assert.match(cards[0], /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/ai-ai-4\.html"/);
-  assert.match(cards[0], /href="assets\/lecture-nurses-session4\.mp4"/);
-  assert.equal(existsSync(join(root, "assets", "lecture-nurses-session4.mp4")), true);
+  assert.equal(cards.length, 31);
+  assert.match(cards[0], /<time datetime="2026-12-03">2026\.12\.03<\/time>/);
+  assert.match(cards[0], /군산대학교 평생교육원/);
+  assert.match(cards[0], /13주차 강의/);
+  assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224510423496"/);
+  assert.match(cards[0], /href="https:\/\/eumssam65342\.tistory\.com\/729"/);
+  assert.match(cards[0], /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/ai-ai-13\.html"/);
   assert.equal((cards[0].match(/class="latest-lecture-extra-photos"/g) ?? []).length, 1);
-  assert.match(cards[1], /<time datetime="2026-11-28">2026\.11\.28<\/time>/);
-  assert.match(cards[1], /따능AI로 바로 써먹는 결과물까지/);
-  assert.match(cards[1], /href="https:\/\/blog\.naver\.com\/ein30\/224506078766"/);
-  assert.match(cards[1], /href="https:\/\/eumssam65342\.tistory\.com\/721"/);
-  assert.match(cards[1], /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/ai-ai-quick-answer-2026-11-28-ai-ai-ai\.html"/);
-  assert.match(cards[2], /<time datetime="2026-11-27">2026\.11\.27<\/time>/);
-  assert.match(cards[2], /href="https:\/\/blog\.naver\.com\/ein30\/224499223228"/);
-  assert.match(cards[2], /href="https:\/\/eumssam65342\.tistory\.com\/716"/);
-  assert.match(cards[3], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
-  assert.match(cards[3], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
-  assert.match(cards[3], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
+  assert.match(cards[1], /<time datetime="2026-12-02">2026\.12\.02<\/time>/);
+  assert.match(cards[1], /따능 클래스룸 앱 체험/);
+  assert.match(cards[1], /href="https:\/\/blog\.naver\.com\/ein30\/224508091860"/);
+  assert.match(cards[1], /href="https:\/\/eumssam65342\.tistory\.com\/725"/);
+  assert.match(cards[1], /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/ai-ai-4\.html"/);
+  assert.match(cards[1], /href="assets\/lecture-nurses-session4\.mp4"/);
+  assert.equal(existsSync(join(root, "assets", "lecture-nurses-session4.mp4")), true);
+  assert.equal((cards[1].match(/class="latest-lecture-extra-photos"/g) ?? []).length, 1);
+  assert.match(cards[2], /<time datetime="2026-11-28">2026\.11\.28<\/time>/);
+  assert.match(cards[2], /따능AI로 바로 써먹는 결과물까지/);
+  assert.match(cards[2], /href="https:\/\/blog\.naver\.com\/ein30\/224506078766"/);
+  assert.match(cards[2], /href="https:\/\/eumssam65342\.tistory\.com\/721"/);
+  assert.match(cards[2], /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/ai-ai-quick-answer-2026-11-28-ai-ai-ai\.html"/);
+  assert.match(cards[3], /<time datetime="2026-11-27">2026\.11\.27<\/time>/);
+  assert.match(cards[3], /href="https:\/\/blog\.naver\.com\/ein30\/224499223228"/);
+  assert.match(cards[3], /href="https:\/\/eumssam65342\.tistory\.com\/716"/);
+  assert.match(cards[4], /<time datetime="2026-11-26">2026\.11\.26<\/time>/);
+  assert.match(cards[4], /href="https:\/\/blog\.naver\.com\/ein30\/224498130800"/);
+  assert.match(cards[4], /href="https:\/\/eumssam65342\.tistory\.com\/713"/);
   const koreatech = cards.find((card) => card.includes('<time datetime="2026-11-17">'));
   assert.ok(koreatech, "Koreatech lecture should appear on November 17");
   assert.match(koreatech, /김보연 협력강사/);
