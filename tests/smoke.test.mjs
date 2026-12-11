@@ -166,6 +166,8 @@ test("homepage includes the published book covers and lecture institutions", () 
     "전북특별자치도 간호사회",
     "전주 양지노인복지관",
     "전북서남상공회의소",
+    "경기대학교 미디어영상학과",
+    "국립순천대학교 법학과",
   ]) {
     assert.match(html, new RegExp(institution), `missing institution: ${institution}`);
   }
@@ -187,6 +189,8 @@ test("homepage includes the published book covers and lecture institutions", () 
     ["전북특별자치도 간호사회", "AI활용 홍보 콘텐츠 제작"],
     ["전주 양지노인복지관", "AI로 일상 업그레이드"],
     ["전북서남상공회의소", "소상공인 AI활용 홍보콘텐츠 제작"],
+    ["경기대학교 미디어영상학과", "따능AI 활용 콘텐츠 제작 실습"],
+    ["국립순천대학교 법학과", "따능AI 활용 콘텐츠 제작 실습"],
   ]) {
     assert.match(html, new RegExp(`<strong>${institution}</strong><em>${topic}</em>`), `${institution} should show its lecture topic`);
   }
@@ -423,6 +427,8 @@ test("homepage includes updated lecture details, icons, form CTA, and institutio
     "institution-jbnurse.png",
     "institution-yangji.png",
     "institution-jeonbuk-southwest-chamber.png",
+    "institution-kyonggi.png",
+    "institution-sunchon.png",
   ]) {
     assert.match(html, new RegExp(`assets/${asset}`), `missing institution logo reference: ${asset}`);
     assert.equal(existsSync(join(root, "assets", asset)), true, `institution logo should exist: ${asset}`);

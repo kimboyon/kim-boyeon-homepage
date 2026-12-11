@@ -17,5 +17,7 @@
 | 강원대학교 삼척캠퍼스 | https://www.kangwon.ac.kr/assets/ko/images/logos/logo-color.webp (강원대학교 로고) |
 | 전북특별자치도 간호사회 | http://www.jbnurse.or.kr/img/logo.png |
 | 전주 양지노인복지관 | http://www.hopeyj.com/theme/goodnanum/hopeyj_com/webis/img/logo/logo.png |
+| 경기대학교 미디어영상학과 | https://www.kyonggi.ac.kr/site/www/images/contents/key5093_img03.png (경기대학교 공식 UI) |
+| 국립순천대학교 법학과 | https://www.scnu.ac.kr/images/co/scnu.png (국립순천대학교 공식 심벌) |
 
 AI아티스트 클럽, 안양시 베이비부머지원센터, 디지털융합교육원, 동구여자중학교의 전용 로고 파일은 공식 출처를 확인하지 못했습니다. 기존 임의 제작 로고는 화면에서 제거하고 기관명으로 표시합니다.
