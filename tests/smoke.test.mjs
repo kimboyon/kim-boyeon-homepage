@@ -39,6 +39,8 @@ test("homepage references real local media assets", () => {
   const requiredAssets = [
     "assets/film-the-switch.jpg",
     "assets/film-the-last-lie.jpg",
+    "assets/award-giffi-the-last-lie-2026.jpg",
+    "assets/book-hokkaido-solo.jpg",
     "assets/book-ai-literacy.jpg",
     "assets/art-we-feel-each-other.jpg",
     "assets/hero-film.mp4",
@@ -102,7 +104,7 @@ test("homepage uses updated speaker wording and Korean line-breaking controls", 
   assert.match(html, /경력[\s\S]*공직 20년 5개월[\s\S]*요양보호사 10년/, "about section should separate career evidence");
   assert.match(html, /자격[\s\S]*따능AI활용전문강사 1급[\s\S]*GOE마케팅컨설턴트[\s\S]*따능AI활용전문강사 2급/, "new qualifications should lead the list");
   assert.match(html, /2026 AI디지털튜터 양성 과정 강사형 온오프라인 교육 수료 \(시행처: 에이블런\)/, "digital tutor training and provider should be listed");
-  assert.match(html, /창작 성과[\s\S]*출간 도서 21권[\s\S]*AI아트 공모전 수상 3회/, "about section should separate creative results");
+  assert.match(html, /창작 성과[\s\S]*출간 도서 23권[\s\S]*AI아트 공모전 수상 3회/, "about section should separate creative results");
   assert.match(html, /국제AI영화제 37개 공식 선정·수상/, "film festival count should be current");
   assert.doesNotMatch(html, /30여 개/, "outdated film festival count should be removed");
   assert.doesNotMatch(html, /24\+/, "duplicated AI film count metric should be removed");
@@ -111,7 +113,7 @@ test("homepage uses updated speaker wording and Korean line-breaking controls", 
   assert.match(css, /\.metric strong[\s\S]*white-space:\s*nowrap/, "metric number should stay on one line");
 });
 
-test("homepage includes all 21 published book covers and lecture institutions", () => {
+test("homepage includes the published book covers and lecture institutions", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const bookAssets = [
     "book-forty.jpg",
@@ -135,6 +137,7 @@ test("homepage includes all 21 published book covers and lecture institutions", 
     "book-caregiver-ai-instructor.png",
     "book-senior-smartphone.png",
     "book-raindrop-wind.png",
+    "book-hokkaido-solo.jpg",
   ];
 
   for (const asset of bookAssets) {
@@ -196,15 +199,17 @@ test("homepage includes all 21 published book covers and lecture institutions", 
   }
 });
 
-test("every book has a sales destination and recent lecture images open in full", () => {
+test("every displayed book has a destination and recent lecture images open in full", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const bookSection = html.match(/<div class="book-grid"[\s\S]*?<\/div>/)?.[0];
   assert.ok(bookSection, "book grid should exist");
-  assert.equal((bookSection.match(/<figure>/g) ?? []).length, 21);
-  assert.equal((bookSection.match(/class="book-purchase"/g) ?? []).length, 21);
-  assert.equal((bookSection.match(/<a class="book-purchase" href="https:\/\//g) ?? []).length, 21);
+  assert.equal((bookSection.match(/<figure>/g) ?? []).length, 22);
+  assert.equal((bookSection.match(/class="book-purchase"/g) ?? []).length, 22);
+  assert.equal((bookSection.match(/<a class="book-purchase" href="https:\/\//g) ?? []).length, 22);
   assert.equal((bookSection.match(/에서 찾기/g) ?? []).length, 1, "only the unavailable Blurb product should use a shop search");
   assert.match(bookSection, /book-raindrop-wind\.png[\s\S]*?href="https:\/\/www\.yes24\.com\/product\/goods\/202468973"/, "new book should link to its product page");
+  assert.match(bookSection, /book-hokkaido-solo\.jpg[\s\S]*?href="https:\/\/eumssam65342\.tistory\.com\/726"/, "Hokkaido book should link to the author's introduction");
+  assert.match(html, /출간 도서 23권[\s\S]*대표 도서를 소개합니다/, "book section should distinguish the full count from the displayed selection");
 
   for (const asset of [
     "lecture-kangwon-sports.jpg",
@@ -523,6 +528,19 @@ test("homepage expands AI art gallery and award history", () => {
   );
 });
 
+test("The Last Lie film award is shown with its certificate", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  const film = html.match(/<section class="section film-section"[\s\S]*?<section class="section timeline-section"/)?.[0];
+  assert.ok(film, "film section should exist");
+  assert.match(film, /The Last Lie · 해외 AI영화 부문 3위/);
+  assert.match(film, /2026 Global Independent Film Festival of India · 3rd Best AI Film - Foreign/);
+  assert.match(film, /href="assets\/award-giffi-the-last-lie-2026\.jpg"/);
+  assert.match(film, /src="assets\/award-giffi-the-last-lie-2026\.jpg"/);
+  assert.equal(existsSync(join(root, "assets", "award-giffi-the-last-lie-2026.jpg")), true);
+  assert.match(css, /\.film-award/);
+});
+
 test("homepage includes compact clickable lecture reviews below institutions", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const css = readFileSync(join(root, "styles.css"), "utf8");
@@ -592,7 +610,7 @@ test("homepage includes GEO metadata, crawl files, and external evidence links",
   assert.match(sitemap, /<loc>https:\/\/kimboyeon-eum\.com\/<\/loc>/);
   assert.match(sitemap, /<lastmod>2026-11-06<\/lastmod>/);
   assert.match(llms, /\[홈\]\(https:\/\/kimboyeon-eum\.com\/\)/);
-  assert.match(llms, /출간 도서 21권/);
+  assert.match(llms, /출간 도서 23권/);
   for (const content of [html, robots, llms, sitemap]) {
     assert.doesNotMatch(content, /kim-boyeon-homepage\.vercel\.app/, "old domain should not remain in metadata or crawl files");
   }
