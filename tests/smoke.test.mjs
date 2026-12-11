@@ -41,6 +41,7 @@ test("homepage references real local media assets", () => {
     "assets/film-the-last-lie.jpg",
     "assets/award-giffi-the-last-lie-2026.jpg",
     "assets/book-hokkaido-solo.jpg",
+    "assets/book-first-words-our-stories.png",
     "assets/book-ai-literacy.jpg",
     "assets/art-we-feel-each-other.jpg",
     "assets/hero-film.mp4",
@@ -126,6 +127,7 @@ test("homepage includes the published book covers and lecture institutions", () 
     "book-thunder.jpg",
     "book-living-well.jpg",
     "book-ai-literacy.jpg",
+    "book-first-words-our-stories.png",
     "book-crunch.jpg",
     "book-coloring.jpg",
     "book-ai-agent.jpg",
@@ -203,13 +205,14 @@ test("every displayed book has a destination and recent lecture images open in f
   const html = readFileSync(join(root, "index.html"), "utf8");
   const bookSection = html.match(/<div class="book-grid"[\s\S]*?<\/div>/)?.[0];
   assert.ok(bookSection, "book grid should exist");
-  assert.equal((bookSection.match(/<figure>/g) ?? []).length, 22);
-  assert.equal((bookSection.match(/class="book-purchase"/g) ?? []).length, 22);
-  assert.equal((bookSection.match(/<a class="book-purchase" href="https:\/\//g) ?? []).length, 22);
+  assert.equal((bookSection.match(/<figure>/g) ?? []).length, 23);
+  assert.equal((bookSection.match(/class="book-purchase"/g) ?? []).length, 23);
+  assert.equal((bookSection.match(/<a class="book-purchase" href="https:\/\//g) ?? []).length, 23);
   assert.equal((bookSection.match(/에서 찾기/g) ?? []).length, 1, "only the unavailable Blurb product should use a shop search");
   assert.match(bookSection, /book-raindrop-wind\.png[\s\S]*?href="https:\/\/www\.yes24\.com\/product\/goods\/202468973"/, "new book should link to its product page");
   assert.match(bookSection, /book-hokkaido-solo\.jpg[\s\S]*?href="https:\/\/eumssam65342\.tistory\.com\/726"/, "Hokkaido book should link to the author's introduction");
-  assert.match(html, /출간 도서 23권[\s\S]*대표 도서를 소개합니다/, "book section should distinguish the full count from the displayed selection");
+  assert.match(bookSection, /book-first-words-our-stories\.png[\s\S]*?브런치스토리창작소 · 부크크 · 공저[\s\S]*?href="https:\/\/www\.ypbooks\.co\.kr\/books\/202602064848424066"/, "coauthored book should link to its product page");
+  assert.match(html, /출간 도서 23권[\s\S]*출간한 책 전체/, "book section should show the complete published count");
 
   for (const asset of [
     "lecture-kangwon-sports.jpg",
