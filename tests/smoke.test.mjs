@@ -305,6 +305,14 @@ test("latest lectures are chronological and every card links to the YouTube chan
   }
   const cards = latest.match(/<article class="latest-lecture-item">[\s\S]*?<\/article>/g) ?? [];
   assert.equal(cards.length, 31);
+  const visibleLectures = latest.match(/<div class="latest-lecture-list">([\s\S]*?)<\/div>\s*<details class="latest-lecture-more">/)?.[1];
+  const olderLectures = latest.match(/<details class="latest-lecture-more">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(visibleLectures, "recent lectures should have their own grid");
+  assert.ok(olderLectures, "older lectures should be inside a native disclosure");
+  assert.equal((visibleLectures.match(/class="latest-lecture-item"/g) ?? []).length, 6);
+  assert.equal((olderLectures.match(/class="latest-lecture-item"/g) ?? []).length, 25);
+  assert.match(olderLectures, /<summary>[\s\S]*지난 강의 더 보기[\s\S]*지난 강의 접기[\s\S]*<\/summary>/);
+  assert.doesNotMatch(latest, /<details class="latest-lecture-more" open/);
   assert.match(cards[0], /<time datetime="2026-12-03">2026\.12\.03<\/time>/);
   assert.match(cards[0], /군산대학교 평생교육원/);
   assert.match(cards[0], /13주차 강의/);
@@ -349,6 +357,7 @@ test("latest lectures are chronological and every card links to the YouTube chan
   assert.match(css, /\.latest-lecture-item img[\s\S]*aspect-ratio:\s*4 \/ 5/);
   assert.match(css, /\.latest-lecture-list[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.latest-lecture-extra-photos[\s\S]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.latest-lecture-more\[open\] \.latest-lecture-more-close/);
 });
 
 test("homepage includes updated lecture details, icons, form CTA, and institution logo assets", () => {

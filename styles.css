@@ -320,6 +320,46 @@ h3 {
   gap: 12px;
 }
 
+.latest-lecture-more {
+  margin-top: 16px;
+}
+
+.latest-lecture-more summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 18px;
+  border: 1px solid #4843c2;
+  border-radius: 4px;
+  background: #fff;
+  color: #3631a1;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.latest-lecture-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.latest-lecture-more summary:focus-visible {
+  outline: 3px solid #4843c2;
+  outline-offset: 3px;
+}
+
+.latest-lecture-more-close,
+.latest-lecture-more[open] .latest-lecture-more-open {
+  display: none;
+}
+
+.latest-lecture-more[open] .latest-lecture-more-close {
+  display: inline;
+}
+
+.latest-lecture-more .latest-lecture-list {
+  margin-top: 16px;
+}
+
 .latest-lecture-item {
   display: grid;
   grid-template-columns: 100px minmax(0, 1fr);
