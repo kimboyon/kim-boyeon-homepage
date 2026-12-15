@@ -95,7 +95,8 @@ test("homepage uses updated speaker wording and Korean line-breaking controls", 
   const html = readFileSync(join(root, "index.html"), "utf8");
   const css = readFileSync(join(root, "styles.css"), "utf8");
 
-  assert.match(html, /AI출판작가/, "speaker intro should say AI출판작가");
+  assert.match(html, /따능AI활용전문강사 · 생성형AI출판콘텐츠작가 · 생성형AI교육지도사 · AI아트작가 · AI영화감독/, "speaker intro should show the requested title and order");
+  assert.doesNotMatch(html, /AI출판작가/, "old publishing title should be removed");
   assert.match(html, /AI아트작가/, "speaker intro should include AI아트작가");
   assert.match(html, /ai-digital-tutor-badge\.png/, "speaker profile should display the digital tutor badge");
   assert.equal(existsSync(join(root, "assets", "ai-digital-tutor-badge.png")), true, "digital tutor badge should exist");
@@ -601,7 +602,7 @@ test("homepage includes GEO metadata, crawl files, and external evidence links",
     '"@type": "Service"',
     '"@type": "Offer"',
     '"dateModified": "2026-11-06"',
-    "기사로 확인하는 강의와 창작 활동",
+    "보도자료",
   ]) {
     assert.match(html, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `missing GEO metadata: ${text}`);
   }
@@ -638,6 +639,24 @@ test("homepage includes GEO metadata, crawl files, and external evidence links",
   assert.match(css, /\.press-grid/, "external evidence cards should have styles");
   assert.match(css, /\.press-meta/, "press source and date should have styles");
   assert.equal((html.match(/<span>파이낸스투데이<\/span>/g) || []).length, 4, "each article should show its publisher");
+  assert.equal((html.match(/<span>AI강사신문<\/span>/g) || []).length, 3, "new articles should show their publisher");
+
+  const pressStart = html.indexOf('<section class="section press-section"');
+  const reviewStart = html.indexOf('<section class="section review-section"');
+  const press = html.slice(pressStart, reviewStart);
+  assert.ok(pressStart > html.indexOf('<section class="section institution-section"'), "press should follow institutions");
+  assert.ok(reviewStart > pressStart, "press should appear immediately before reviews");
+  const pressDates = [...press.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((match) => match[1]);
+  assert.deepEqual(pressDates, [...pressDates].sort().reverse(), "press should be newest first");
+  for (const [id, date, title] of [
+    ["622329", "2026-12-15", "군산대 평생교육원, AI 그림책·컬러링북 전원 출간"],
+    ["620969", "2026-12-14", "경기대 미디어영상학과, 한국형 통합 AI 플랫폼 따능AI"],
+    ["615307", "2026-12-08", "김보연 생성형AI강사, “간호사 캐릭터부터 홍보물까지 따능AI로 뚝딱”"],
+  ]) {
+    assert.match(press, new RegExp(`href="https://www\\.aigangsanews\\.com/news/${id}"`));
+    assert.match(press, new RegExp(`<time datetime="${date}">`));
+    assert.ok(press.includes(title));
+  }
 
   for (const articleId of ["382638", "381193", "383175", "377164"]) {
     assert.match(
