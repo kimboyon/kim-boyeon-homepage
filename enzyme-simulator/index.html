@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>효소 반응 시뮬레이션 v1.2 (교육용 예시)</title>
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--line:#e2e2de;--text:#222;--sub:#666;--enz:#6b5fd3;--sub-c:#1d9e75;--prod:#d88a1c;--warn:#a35d00;--warn-bg:#fff4e0;--ok:#2f7d32;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:0 0 4px;font-weight:600}
+  h2{font-size:16px;margin:0 0 10px;font-weight:600}
+  .badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn);margin:4px 6px 0 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:820px){.grid{grid-template-columns:1.15fr 1fr}}
+  canvas{width:100%;display:block;border-radius:10px;background:#fbfbfa;border:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .row label{width:92px;font-size:14px;color:var(--sub)}
+  .row input[type=range]{flex:1}
+  .row .val{width:76px;text-align:right;font-weight:600;font-size:14px}
+  button,select,input[type=number]{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid #c9c9c4;background:#fff;color:var(--text)}
+  button{cursor:pointer}
+  button.primary{background:#222;color:#fff;border-color:#222}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .stat{background:#f1f1ee;border-radius:10px;padding:10px}
+  .stat .k{font-size:12px;color:var(--sub)}
+  .stat .v{font-size:22px;font-weight:600}
+  .legend{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .easy{background:#eef6f2;border-radius:10px;padding:12px 14px;font-size:15px}
+  .predict label{display:block;margin:4px 0;font-size:14px}
+  .feedback{margin-top:8px;font-size:14px;padding:8px 10px;border-radius:8px;display:none}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+  th{color:var(--sub);font-weight:500}
+  .tablewrap{overflow-x:auto}
+  .gloss dt{font-weight:600;margin-top:6px}
+  .gloss dd{margin:0 0 4px 0;color:var(--sub);font-size:14px}
+  .foot{font-size:12px;color:var(--sub);margin-top:16px}
+  .muted{color:var(--sub);font-size:13px}
+</style>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="app-header">
+    <div>
+      <span class="eyebrow">BIOLOGY LAB / INTERACTIVE MODEL</span>
+      <h1>효소 반응 시뮬레이션</h1>
+      <p class="header-subtitle">온도, 기질 농도, pH에 따른 반응을 관찰하고 비교합니다.</p>
+    </div>
+    <div class="badge-row" aria-label="시뮬레이션 정보">
+      <span class="badge badge-green">Biology</span>
+      <span class="badge">2D simulation</span>
+      <span class="badge">교육용 모델</span>
+      <span class="badge badge-amber">v1.2</span>
+    </div>
+  </header>
+
+  <div class="grid workspace-grid">
+    <div class="card stage-card">
+      <div class="panel-heading"><div><span class="panel-kicker">LIVE VIEW</span><h2>반응 관찰</h2></div><span class="live-indicator" id="runState">대기 중</span></div>
+      <canvas id="sim" width="760" height="700" aria-label="효소와 기질의 반응 시뮬레이션"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--enz)"></span>효소</span>
+        <span><span class="dot" style="background:var(--sub-c)"></span>기질(재료)</span>
+        <span><span class="dot" style="background:var(--prod)"></span>생성물(결과물)</span>
+        <span><span class="dot" style="background:#bbb"></span>모양이 망가진 효소(변성)</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">측정한 반응 속도(생성물/10초)</div><div class="v" id="measured">0</div></div>
+        <div class="stat"><div class="k">이론 반응 속도(상대값, 최대 1)</div><div class="v" id="theory">0</div></div>
+      </div>
+      <div class="elapsed-line">측정값은 10초 이상 관찰하세요. <span><span id="elapsed">0.0</span>초 경과</span></div>
+    </div>
+
+    <div class="card controls-card">
+      <div class="panel-heading"><div><span class="panel-kicker">CONTROLS</span><h2>실험 조건</h2></div><button id="fullscreenBtn" type="button">전체 화면</button></div>
+      <div class="row"><label for="temp">온도</label><input type="range" id="temp" min="10" max="70" step="1" value="25"><span class="val" id="tempV">25 ℃</span></div>
+      <div class="row"><label for="subs">기질 농도</label><input type="range" id="subs" min="0" max="100" step="5" value="50"><span class="val" id="subsV">50 mM</span></div>
+      <div class="row"><label for="ph">pH</label><input type="range" id="ph" min="4" max="10" step="0.5" value="7"><span class="val" id="phV">7.0</span></div>
+      <div class="row"><label for="seed">시드 번호</label><input type="number" id="seed" value="42" min="1" max="99999" style="width:110px"><span class="muted">같은 번호면 같은 결과</span></div>
+      <div class="row"><label for="speed">재생 속도</label>
+        <select id="speed"><option value="0.25">0.25배(천천히)</option><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option></select>
+      </div>
+      <div class="btns">
+        <button class="primary" id="playBtn">시작</button>
+        <button id="resetBtn">처음부터 다시</button>
+        <button id="logBtn">이 조건 기록하기</button>
+        <button id="csvBtn">기록 CSV 내려받기</button>
+      </div>
+      <p class="control-note">조건을 바꾸면 시뮬레이션이 처음부터 다시 시작됩니다.</p>
+      <div class="grid charts-grid">
+        <div class="chart-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">GRAPHS / 01</span><h2>온도별 반응 속도</h2></div></div>
+          <canvas id="chartT" width="460" height="240"></canvas>
+          <div class="muted">현재 기질 농도와 pH를 고정한 이론 곡선</div>
+        </div>
+        <div class="chart-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">GRAPHS / 02</span><h2>기질 농도별 반응 속도</h2></div></div>
+          <canvas id="chartS" width="460" height="240"></canvas>
+          <div class="muted">효소 수가 정해져 있어 속도는 점차 포화됩니다.</div>
+        </div>
+      </div>
+    </div>
+    <aside class="card details-card" aria-label="실험 정보">
+      <div class="panel-heading"><div><span class="panel-kicker">DETAILS</span><h2>실험 정보</h2></div></div>
+      <dl class="details-list">
+        <div><dt>분야</dt><dd>생물학</dd></div>
+        <div><dt>표현</dt><dd>Canvas 2D</dd></div>
+        <div><dt>최적 온도</dt><dd>37℃</dd></div>
+        <div><dt>최적 pH</dt><dd>7.0</dd></div>
+        <div><dt>모델</dt><dd>효소 반응 속도</dd></div>
+      </dl>
+      <div class="details-divider"></div>
+      <span class="panel-kicker">CURRENT INTERPRETATION</span>
+      <div class="easy" id="easy">시작 버튼을 눌러 보세요.</div>
+      <p class="model-warning">이 화면은 실제 실험 데이터가 아닌 교육용 모델입니다. 수치는 설명을 위한 더미 값입니다.</p>
+      <a class="details-link" href="#model-notes">모델 가정과 한계 보기 <span aria-hidden="true">↗</span></a>
+    </aside>
+  </div>
+
+  <section class="card predict">
+    <div class="panel-heading"><div><span class="panel-kicker">PREDICTION</span><h2>먼저 예상해 보세요</h2></div></div>
+    <p class="muted">온도를 10℃에서 70℃까지 계속 올리면 효소 반응 속도는 어떻게 될까요?</p>
+    <div class="prediction-options">
+      <label><input type="radio" name="pred" value="a"> 온도가 높을수록 계속 빨라진다</label>
+      <label><input type="radio" name="pred" value="b"> 어느 온도까지 빨라지다가 그 뒤로는 느려진다</label>
+      <label><input type="radio" name="pred" value="c"> 온도와 상관없이 거의 같다</label>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <div class="card">
+    <h2>7. 실행 기록</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>번호</th><th>온도(℃)</th><th>pH</th><th>기질(mM)</th><th>시드</th><th>이론 속도</th><th>측정 속도<br>(생성물/10초)</th><th>경과(초)</th></tr></thead>
+        <tbody id="logBody"><tr><td colspan="8" class="muted">아직 기록이 없습니다. 10초 이상 관찰한 뒤 '이 조건 기록하기'를 누르세요.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid info-grid" id="model-notes">
+    <div class="card">
+      <h2>8. 용어 풀이</h2>
+      <dl class="gloss">
+        <dt>효소</dt><dd>몸속에서 화학 반응을 빠르게 도와주는 단백질 일꾼입니다.</dd>
+        <dt>기질</dt><dd>효소가 붙잡아 바꾸는 재료 물질입니다.</dd>
+        <dt>생성물</dt><dd>효소가 일한 뒤 만들어진 결과물입니다.</dd>
+        <dt>최적 온도</dt><dd>효소가 가장 잘 일하는 온도입니다. 이 예시에서는 37℃로 정했습니다.</dd>
+        <dt>변성</dt><dd>너무 뜨겁거나 pH가 맞지 않아 효소 모양이 망가지는 것입니다. 모양이 망가지면 기질을 붙잡지 못합니다.</dd>
+        <dt>시드 번호</dt><dd>움직임의 '우연'을 정하는 번호입니다. 같은 번호를 쓰면 누가 실행해도 같은 결과가 나와 다시 확인할 수 있습니다.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>9. 이 모델의 가정과 한계</h2>
+      <ul style="margin:0;padding-left:18px;font-size:14px">
+        <li>반응 속도 식: v = Vmax × 온도 효과 × pH 효과 × [S] / (Km + [S])</li>
+        <li>Vmax = 1.0, Km = 20 mM, 최적 온도 37℃, 최적 pH 7.0은 <b>설명을 위한 더미 값</b>입니다. 실제 효소마다 값이 다릅니다.</li>
+        <li>기질은 사라진 만큼 계속 다시 공급된다고 가정합니다.</li>
+        <li>억제제, 생성물에 의한 방해, 열에 의한 변성이 시간에 따라 쌓이는 효과는 넣지 않았습니다.</li>
+        <li>화면 속 입자는 분자를 크게 단순화한 그림이며, 실제 크기·개수·속도와 다릅니다.</li>
+        <li>기질 농도가 높을 때는 측정 속도가 이론 곡선만큼 빨리 한계에 다다르지 않습니다. 입자 모델이 효소가 '바쁜 상태'를 표현하지 않기 때문이며, 재검증 단계에서 찾아야 할 차이의 좋은 예입니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">
+    변경 기록 · v1.0 기본 모델 · v1.1 온도 변성 효과 반영 · v1.2 시드 번호, 재생 속도, 실행 기록과 CSV 추가<br>
+    교육용 예시 파일입니다. 연구에 쓸 때는 실제 문헌 값으로 바꾸고 재검증을 거쳐야 합니다.
+  </div>
+</div>
+
+<script>
+const VMAX = 1.0, KM = 20, T_OPT = 37, PH_OPT = 7.0;
+const STEPS_PER_SEC = 60, WINDOW_STEPS = 600;
+
+function tempEffect(t){
+  const sd = t <= T_OPT ? 14 : 7;
+  return Math.exp(-Math.pow((t - T_OPT) / sd, 2));
+}
+function phEffect(p){ return Math.exp(-Math.pow((p - PH_OPT) / 1.6, 2)); }
+function theoryRate(t, s, p){ return VMAX * tempEffect(t) * phEffect(p) * s / (KM + s); }
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const el = id => document.getElementById(id);
+const simC = el('sim'), ctx = simC.getContext('2d');
+const W = simC.width, H = simC.height;
+let rand, enzymes, substrates, products, step, running = false, events, frameAcc = 0;
+let logs = [];
+
+function params(){
+  return { t: +el('temp').value, s: +el('subs').value, p: +el('ph').value,
+           seed: Math.max(1, Math.floor(+el('seed').value || 1)), speed: +el('speed').value };
+}
+function particleSpeed(t){ return 0.8 + (t - 10) / 60 * 0.6; }
+
+function makeParticle(r){
+  const a = rand() * Math.PI * 2;
+  return { x: r + rand() * (W - 2 * r), y: r + rand() * (H - 2 * r), a, r };
+}
+
+function reset(){
+  const P = params();
+  rand = mulberry32(P.seed);
+  enzymes = []; substrates = []; products = [];
+  for (let i = 0; i < 8; i++) enzymes.push(makeParticle(15));
+  const n = Math.round(P.s * 0.6);
+  for (let i = 0; i < n; i++) substrates.push(makeParticle(5));
+  step = 0; events = [];
+  el('feedback').style.display = 'none';
+  updateReadouts(); draw(); drawCharts();
+}
+
+function move(o, sp){
+  o.a += (rand() - 0.5) * 0.4;
+  o.x += Math.cos(o.a) * sp; o.y += Math.sin(o.a) * sp;
+  if (o.x < o.r){ o.x = o.r; o.a = Math.PI - o.a; }
+  if (o.x > W - o.r){ o.x = W - o.r; o.a = Math.PI - o.a; }
+  if (o.y < o.r){ o.y = o.r; o.a = -o.a; }
+  if (o.y > H - o.r){ o.y = H - o.r; o.a = -o.a; }
+}
+
+function simStep(){
+  const P = params();
+  const sp = particleSpeed(P.t);
+  const act = tempEffect(P.t) * phEffect(P.p);
+  enzymes.forEach(e => move(e, sp * 0.45));
+  substrates.forEach(s => move(s, sp));
+  products.forEach(q => { move(q, sp); q.life--; });
+  products = products.filter(q => q.life > 0);
+  for (let i = substrates.length - 1; i >= 0; i--){
+    const s = substrates[i];
+    for (const e of enzymes){
+      const dx = s.x - e.x, dy = s.y - e.y;
+      if (dx * dx + dy * dy < (e.r + s.r) * (e.r + s.r)){
+        if (rand() < act * 0.12){
+          substrates.splice(i, 1);
+          products.push({ x: s.x, y: s.y, a: rand() * Math.PI * 2, r: 4, life: 180 });
+          events.push(step);
+          substrates.push(makeParticle(5));
+        }
+        break;
+      }
+    }
+  }
+  step++;
+  while (events.length && events[0] < step - WINDOW_STEPS) events.shift();
+}
+
+function draw(){
+  const P = params();
+  const act = tempEffect(P.t) * phEffect(P.p);
+  const denatured = act < 0.3;
+  ctx.fillStyle = '#07131e';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(77, 125, 158, 0.1)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 38){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 38){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  const cx = W / 2, cy = H / 2;
+  ctx.strokeStyle = 'rgba(72, 210, 189, 0.23)';
+  ctx.lineWidth = 2;
+  [145, 242, 310].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+  ctx.strokeStyle = 'rgba(130, 185, 225, 0.17)';
+  ctx.beginPath(); ctx.moveTo(cx - 14, cy); ctx.lineTo(cx + 14, cy); ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy + 14); ctx.stroke();
+  substrates.forEach(s => {
+    ctx.shadowColor = '#42d2b6'; ctx.shadowBlur = 11; ctx.fillStyle = '#42d2b6';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+  products.forEach(q => {
+    ctx.globalAlpha = Math.min(1, q.life / 60);
+    ctx.shadowColor = '#ffce65'; ctx.shadowBlur = 14; ctx.fillStyle = '#ffce65';
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  });
+  enzymes.forEach(e => {
+    ctx.fillStyle = denatured ? '#81909f' : '#b782ef';
+    ctx.shadowColor = denatured ? '#81909f' : '#b782ef'; ctx.shadowBlur = 16;
+    ctx.beginPath();
+    if (denatured){
+      for (let k = 0; k < 7; k++){
+        const ang = k / 7 * Math.PI * 2, rr = e.r * (0.7 + 0.3 * ((k * 37) % 5) / 4);
+        const px = e.x + Math.cos(ang) * rr, py = e.y + Math.sin(ang) * rr;
+        k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(e.x, e.y, e.r, 0.5, Math.PI * 2 - 0.5);
+      ctx.lineTo(e.x, e.y);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (!denatured){ ctx.strokeStyle = '#dfc2ff'; ctx.lineWidth = 2; ctx.stroke(); }
+  });
+  ctx.fillStyle = '#a9c3d7'; ctx.font = '13px sans-serif';
+  ctx.fillText('ENZYME REACTION / EDUCATIONAL MODEL', 20, 31);
+  ctx.fillStyle = '#678ba4'; ctx.font = '12px sans-serif';
+  ctx.fillText('실제 실험 데이터가 아닙니다', 20, H - 18);
+}
+
+function updateReadouts(){
+  const P = params();
+  el('tempV').textContent = P.t + ' ℃';
+  el('subsV').textContent = P.s + ' mM';
+  el('phV').textContent = P.p.toFixed(1);
+  el('theory').textContent = theoryRate(P.t, P.s, P.p).toFixed(2);
+  el('measured').textContent = events ? events.length : 0;
+  el('elapsed').textContent = (step / STEPS_PER_SEC).toFixed(1);
+  el('easy').textContent = explain(P);
+}
+
+function explain(P){
+  const te = tempEffect(P.t), pe = phEffect(P.p);
+  if (P.s === 0) return '기질(재료)이 하나도 없어서 효소가 할 일이 없습니다. 그래서 반응 속도는 0입니다.';
+  if (pe < 0.3) return 'pH ' + P.p.toFixed(1) + '은(는) 이 효소에게 맞지 않는 환경입니다. 효소 모양이 망가져 기질을 잘 붙잡지 못합니다.';
+  if (P.t > 45 && te < 0.3) return P.t + '℃는 너무 뜨겁습니다. 분자는 빨리 움직이지만 효소 모양이 망가져(변성) 기질을 붙잡지 못합니다. 그래서 오히려 반응이 거의 멈춥니다.';
+  if (P.t > T_OPT) return P.t + '℃는 최적 온도(37℃)보다 조금 높습니다. 분자는 활발하지만 효소 일부가 모양을 잃기 시작해 속도가 줄어듭니다.';
+  if (P.t < T_OPT - 5) return P.t + '℃에서는 분자가 느리게 움직여 효소와 기질이 자주 만나지 못합니다. 온도를 조금씩 올려 보세요.';
+  if (P.s < KM) return '효소가 일할 준비는 되었지만 재료가 적어 쉬는 시간이 많습니다. 기질 농도를 올리면 더 빨라집니다.';
+  return '효소가 가장 잘 일하는 조건에 가깝습니다. 재료를 더 늘려도 효소 수가 정해져 있어 속도는 어느 순간 더 오르지 않습니다.';
+}
+
+function drawChart(canvas, xs, ys, xCur, yCur, xLabel, xFmt){
+  const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+  const L = 44, R = 12, T = 14, B = 34;
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = '#587087'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(L, T); c.lineTo(L, h - B); c.lineTo(w - R, h - B); c.stroke();
+  const xmin = xs[0], xmax = xs[xs.length - 1];
+  const X = v => L + (v - xmin) / (xmax - xmin) * (w - L - R);
+  const Y = v => (h - B) - v * (h - B - T);
+  c.fillStyle = '#a3b7d0'; c.font = '11px sans-serif'; c.textAlign = 'right';
+  [0, 0.5, 1].forEach(v => { c.fillText(v.toFixed(1), L - 6, Y(v) + 4); c.strokeStyle = '#263b50'; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); });
+  c.textAlign = 'center';
+  for (let i = 0; i <= 4; i++){ const v = xmin + (xmax - xmin) * i / 4; c.fillText(xFmt(v), X(v), h - B + 15); }
+  c.fillText(xLabel, (L + w - R) / 2, h - 4);
+  c.save(); c.translate(12, (T + h - B) / 2); c.rotate(-Math.PI / 2); c.fillText('반응 속도', 0, 0); c.restore();
+  c.strokeStyle = '#48d2bd'; c.lineWidth = 2.5; c.beginPath();
+  xs.forEach((x, i) => { i ? c.lineTo(X(x), Y(ys[i])) : c.moveTo(X(x), Y(ys[i])); }); c.stroke();
+  c.fillStyle = '#ffce65'; c.beginPath(); c.arc(X(xCur), Y(yCur), 6, 0, Math.PI * 2); c.fill();
+}
+
+function drawCharts(){
+  const P = params();
+  const ts = [], vt = [];
+  for (let t = 10; t <= 70; t++){ ts.push(t); vt.push(theoryRate(t, P.s, P.p)); }
+  drawChart(el('chartT'), ts, vt, P.t, theoryRate(P.t, P.s, P.p), '온도(℃)', v => Math.round(v));
+  const ss = [], vs = [];
+  for (let s = 0; s <= 100; s++){ ss.push(s); vs.push(theoryRate(P.t, s, P.p)); }
+  drawChart(el('chartS'), ss, vs, P.s, theoryRate(P.t, P.s, P.p), '기질 농도(mM)', v => Math.round(v));
+}
+
+function loop(){
+  if (running){
+    frameAcc += params().speed;
+    while (frameAcc >= 1){ simStep(); frameAcc -= 1; }
+    draw(); updateReadouts(); checkPrediction();
+  }
+  requestAnimationFrame(loop);
+}
+
+function checkPrediction(){
+  const sel = document.querySelector('input[name=pred]:checked');
+  const fb = el('feedback');
+  if (!sel || params().t < 50 || step < WINDOW_STEPS) return;
+  fb.style.display = 'block';
+  if (sel.value === 'b'){ fb.style.background = '#e8f5e9'; fb.style.color = '#2f7d32'; fb.textContent = '예상이 모델 결과와 맞습니다. 37℃ 근처에서 가장 빠르고, 그보다 뜨거우면 효소가 변성되어 느려집니다.'; }
+  else { fb.style.background = '#fff4e0'; fb.style.color = '#a35d00'; fb.textContent = '모델 결과는 예상과 다릅니다. 50℃ 이상에서 측정 속도가 어떻게 되는지 기록을 보고, 왜 그런지 \'쉽게 말하면\'을 읽어 보세요.'; }
+}
+
+function addLog(){
+  const P = params();
+  logs.push({ no: logs.length + 1, t: P.t, p: P.p.toFixed(1), s: P.s, seed: P.seed,
+              theory: theoryRate(P.t, P.s, P.p).toFixed(2), measured: events.length,
+              elapsed: (step / STEPS_PER_SEC).toFixed(1) });
+  const body = el('logBody');
+  body.innerHTML = '';
+  logs.forEach(r => {
+    const tr = document.createElement('tr');
+    [r.no, r.t, r.p, r.s, r.seed, r.theory, r.measured, r.elapsed].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    if (+r.elapsed < 10){ tr.title = '10초 미만 관찰'; tr.style.color = '#a35d00'; }
+    body.appendChild(tr);
+  });
+}
+
+function downloadCSV(){
+  if (!logs.length){ alertBox('먼저 \'이 조건 기록하기\'로 기록을 하나 이상 남겨 주세요.'); return; }
+  const head = '# 효소 반응 시뮬레이션 v1.2 - 모델 결과(실제 실험 데이터 아님), 교육용 더미 값\n번호,온도(℃),pH,기질(mM),시드,이론 속도,측정 속도(생성물/10초),경과(초)\n';
+  const rows = logs.map(r => [r.no, r.t, r.p, r.s, r.seed, r.theory, r.measured, r.elapsed].join(',')).join('\n');
+  const blob = new Blob(['﻿' + head + rows], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'sim_v1.2_log.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function alertBox(msg){
+  const e = el('easy'); e.textContent = msg; e.style.background = '#fff4e0';
+  setTimeout(() => { e.style.background = ''; updateReadouts(); }, 2500);
+}
+
+el('playBtn').onclick = () => {
+  running = !running;
+  el('playBtn').textContent = running ? '일시정지' : '시작';
+  el('runState').textContent = running ? '실행 중' : '일시정지';
+  el('runState').classList.toggle('is-running', running);
+};
+el('fullscreenBtn').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+};
+document.addEventListener('fullscreenchange', () => {
+  el('fullscreenBtn').textContent = document.fullscreenElement ? '전체 화면 종료' : '전체 화면';
+});
+el('resetBtn').onclick = reset;
+el('logBtn').onclick = () => { if (step === 0){ alertBox('먼저 시작 버튼을 눌러 관찰해 주세요.'); return; } addLog(); };
+el('csvBtn').onclick = downloadCSV;
+['temp', 'subs', 'ph', 'seed'].forEach(id => el(id).addEventListener('input', () => { reset(); }));
+el('speed').addEventListener('change', updateReadouts);
+
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
