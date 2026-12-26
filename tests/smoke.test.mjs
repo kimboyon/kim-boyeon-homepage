@@ -330,6 +330,8 @@ test("latest lectures are chronological and every card links to the YouTube chan
   assert.doesNotMatch(latest, /<details class="latest-lecture-more" open/);
   assert.match(cards[0], /<time datetime="2026-12-16">2026\.12\.16<\/time>/);
   assert.match(cards[0], /국립순천대학교 법학과/);
+  assert.match(cards[0], /따능AI로 만나는 K-컬처와 전통문화/);
+  assert.match(cards[0], /AI 활용 및 지적재산권 특강/);
   assert.match(cards[0], /href="https:\/\/blog\.naver\.com\/ein30\/224524212372"/);
   for (const asset of ["lecture-sunchon-law-1216.jpg", "lecture-sunchon-law-1216-detail-13.jpg", "lecture-sunchon-law-1216-detail-25.jpg"]) {
     assert.match(cards[0], new RegExp(`assets/${asset.replace(".", "\\.")}`));
@@ -655,8 +657,12 @@ test("homepage includes GEO metadata, crawl files, and external evidence links",
   const pressDates = [...press.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((match) => match[1]);
   assert.deepEqual(pressDates, [...pressDates].sort().reverse(), "press should be newest first");
   assert.match(press, /href="https:\/\/blog\.naver\.com\/ein30\/224524212372"/);
-  assert.match(press, /<time datetime="2026-12-16">2026\.12\.16<\/time><span>네이버 블로그 · 강의 기록<\/span>/);
-  assert.match(press, /국립순천대학교 법학과, 따능AI 활용 콘텐츠 제작 실습/);
+  assert.match(press, /<time datetime="2026-12-20">2026\.12\.20<\/time><span>네이버 블로그 · 강의 기록<\/span>/);
+  assert.match(press, /따능AI로 만나는 K-컬처와 전통문화｜순천대 법학과 AI 활용 및 지적재산권 특강 후기/);
+  assert.match(press, /href="https:\/\/eumssam65342\.tistory\.com\/736"/);
+  assert.match(press, /<time datetime="2026-12-15">2026\.12\.15<\/time><span>티스토리 · 강의 기록<\/span>/);
+  assert.match(press, /href="https:\/\/kimboyeon-eum\.blogspot\.com\/2026\/12\/gpt-70-4-ai-14\.html"/);
+  assert.match(press, /<time datetime="2026-12-14">2026\.12\.14<\/time><span>구글 블로거 · 강의 기록<\/span>/);
   for (const [id, date, title] of [
     ["622329", "2026-12-15", "군산대 평생교육원, AI 그림책·컬러링북 전원 출간"],
     ["620969", "2026-12-14", "경기대 미디어영상학과, 한국형 통합 AI 플랫폼 따능AI"],
